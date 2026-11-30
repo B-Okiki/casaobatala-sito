@@ -32,6 +32,7 @@ function loadMailerLite() {
     s.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v95037e5bac78f29ed026832ca21a7c7b';
     s.type = 'text/javascript';
     s.onload = function () {
+        window._mlReady = true; // da ora è MailerLite a gestire l'invio del form
         // Lancia il fetch di tracking solo dopo che lo script è pronto
         fetch('https://assets.mailerlite.com/jsonp/2173773/forms/181466867924207361/takel');
     };
@@ -47,6 +48,75 @@ if (localStorage.getItem('cookieConsent') === 'accepted') {
         loadMailerLite();
     }
 }
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Newsletter senza consenso cookie ────────────────────────────────────────
+// Se l'utente NON ha accettato i cookie, webforms.min.js non è caricato e il form
+// partirebbe come POST nativo (target="_blank"), mostrando in una nuova scheda il
+// JSON grezzo {"success":true}. Qui intercettiamo l'invio, lo mandiamo in un iframe
+// nascosto (nessuno script/cookie MailerLite) e mostriamo il messaggio di conferma.
+// Se invece MailerLite è già attivo (consenso dato), lascia fare a lui.
+(function () {
+    function setupNewsletterFallback() {
+        var form = document.querySelector('form.ml-block-form');
+        if (!form) return;
+
+        var container = form.closest('.ml-form-embedContainer');
+        var checkbox = form.querySelector('.ml-form-checkboxRow input[type="checkbox"]');
+        var emailInput = form.querySelector('input[type="email"]');
+        var submitted = false;
+
+        var frame = document.createElement('iframe');
+        frame.name = 'ml-hidden-frame';
+        frame.title = 'Invio newsletter';
+        frame.style.display = 'none';
+        document.body.appendChild(frame);
+
+        var msg = document.createElement('p');
+        msg.setAttribute('role', 'alert');
+        msg.style.cssText = 'display:none;color:#a31515;font-size:0.85rem;margin:0.5rem 0 0;';
+        form.appendChild(msg);
+
+        function showSuccess() {
+            if (!container) return;
+            var ok = container.querySelector('.row-success');
+            var fm = container.querySelector('.row-form');
+            if (fm) fm.style.display = 'none';
+            if (ok) ok.style.display = 'block';
+        }
+
+        frame.addEventListener('load', function () {
+            if (submitted) showSuccess();
+        });
+
+        form.addEventListener('submit', function (e) {
+            if (window._mlReady) return; // gestisce MailerLite
+            e.preventDefault();
+
+            if (!emailInput || !emailInput.value.trim() || !emailInput.checkValidity()) {
+                msg.textContent = 'Inserisci un indirizzo email valido.';
+                msg.style.display = 'block';
+                return;
+            }
+            if (checkbox && !checkbox.checked) {
+                msg.textContent = 'Per iscriverti devi accettare la Privacy Policy.';
+                msg.style.display = 'block';
+                return;
+            }
+            msg.style.display = 'none';
+
+            submitted = true;
+            form.target = 'ml-hidden-frame';
+            form.submit(); // submit programmatico: non richiama questo handler
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupNewsletterFallback);
+    } else {
+        setupNewsletterFallback();
+    }
+})();
 // ─────────────────────────────────────────────────────────────────────────────
 
 (function () {
