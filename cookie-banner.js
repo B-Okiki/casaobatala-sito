@@ -27,6 +27,8 @@ if (localStorage.getItem('cookieConsent') === 'accepted') {
 // direttamente nell'HTML — il cookie ml_guid viene scritto al caricamento dello script.
 function loadMailerLite() {
     if (window._mlLoaded) return; // evita doppio caricamento
+    // Carica lo script (e quindi ml_guid) solo nelle pagine con il modulo newsletter
+    if (!document.querySelector('.ml-subscribe-form')) return;
     window._mlLoaded = true;
     var s = document.createElement('script');
     s.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v95037e5bac78f29ed026832ca21a7c7b';
@@ -119,11 +121,12 @@ if (localStorage.getItem('cookieConsent') === 'accepted') {
 })();
 // ─────────────────────────────────────────────────────────────────────────────
 
-(function () {
-    // Non mostrare il banner se l'utente ha già scelto
-    if (localStorage.getItem('cookieConsent')) {
-        return;
-    }
+function showCookieBanner() {
+    // Rimuove eventuali istanze precedenti (riapertura da "Gestisci cookie")
+    ['cookie-banner', 'cookie-modal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.remove();
+    });
 
     const bannerHTML = `
     <div id="cookie-banner" style="
@@ -283,7 +286,43 @@ if (localStorage.getItem('cookieConsent') === 'accepted') {
     `;
 
     document.body.insertAdjacentHTML('beforeend', bannerHTML);
-})();
+}
+
+// Prima visita: mostra il banner solo se l'utente non ha ancora scelto
+if (!localStorage.getItem('cookieConsent')) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showCookieBanner);
+    } else {
+        showCookieBanner();
+    }
+}
+
+// Link "Gestisci cookie" nel footer: permette di cambiare o revocare la scelta
+function openCookiePreferences() {
+    showCookieBanner();
+    return false;
+}
+
+function addCookieSettingsLink() {
+    var link = document.querySelector('footer a[href*="cookie-policy"]');
+    if (!link || document.getElementById('cookie-settings-link')) return;
+    var sep = document.createTextNode(' | ');
+    var a = document.createElement('a');
+    a.id = 'cookie-settings-link';
+    a.href = '#';
+    a.textContent = 'Gestisci cookie';
+    a.addEventListener('click', function (e) {
+        e.preventDefault();
+        openCookiePreferences();
+    });
+    link.parentNode.insertBefore(sep, link.nextSibling);
+    link.parentNode.insertBefore(a, sep.nextSibling);
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addCookieSettingsLink);
+} else {
+    addCookieSettingsLink();
+}
 
 // ─── Funzioni globali ────────────────────────────────────────────────────────
 
@@ -297,11 +336,32 @@ function acceptCookies() {
     hideBanner();
 }
 
+function deleteCookie(name) {
+    var host = location.hostname;
+    var parts = host.split('.');
+    var domains = [host, '.' + host];
+    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    domains.push('.' + parts.slice(-2).join('.'));
+    domains.forEach(function (d) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + d;
+    });
+    document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+}
+
 function rejectCookies() {
+    var wasAccepted = localStorage.getItem('cookieConsent') === 'accepted';
     localStorage.setItem('cookieConsent', 'rejected');
     localStorage.setItem('cookieConsentDate', new Date().toISOString());
-    // GA4 rimane denied (già impostato di default)
+    gtag('consent', 'update', { 'analytics_storage': 'denied' });
     hideBanner();
+    if (wasAccepted) {
+        // Revoca: elimina i cookie già installati e ricarica senza gli script
+        document.cookie.split(';').forEach(function (c) {
+            var n = c.split('=')[0].trim();
+            if (n === '_ga' || n.indexOf('_ga_') === 0 || n === 'ml_guid') deleteCookie(n);
+        });
+        location.reload();
+    }
 }
 
 function openCookieSettings() {
