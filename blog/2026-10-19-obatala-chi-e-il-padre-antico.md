@@ -1,6 +1,6 @@
 ---
 title: Obàtálá — Chi è il Padre Antico
-date: 2026-11-20
+date: 2026-11-30
 published: true
 image: /images/blog/1000100381.webp
 image_alt: Obatala
@@ -22,20 +22,20 @@ faq:
     risposta: 'Le persone nate con disabilità, malformazioni fisiche o albinismo sono considerate i figli legittimi e prediletti di Obàtálá. Non sono un errore: nel culto qualsiasi discriminazione nei loro confronti è assolutamente vietata.'
 related: []
 about:
-  - name: "Obàtálá"
-    id: "https://en.wikipedia.org/wiki/Obatala"
-  - name: "Religione Yorùbá"
-    id: "https://it.wikipedia.org/wiki/Religione_yoruba"
-  - name: "Òrìṣà"
-    id: "https://it.wikipedia.org/wiki/Orisha"
-  - name: "Ìwà Pẹ̀lẹ́"
-    description: "Principio del buon carattere nella tradizione Yorùbá di Ọ̀yọ́"
-  - name: "Ìṣẹ̀ṣe"
-    description: "Tradizione religiosa Yorùbá originaria, non sincretica"
-  - name: "Ifá"
-    id: "https://it.wikipedia.org/wiki/Ifà"
-  - name: "Ọ̀yọ́"
-    id: "https://en.wikipedia.org/wiki/Oyo_Empire"
+  - id: https://en.wikipedia.org/wiki/Obatala
+    name: Obàtálá
+  - id: https://it.wikipedia.org/wiki/Religione_yoruba
+    name: Religione Yorùbá
+  - id: https://it.wikipedia.org/wiki/Orisha
+    name: Òrìṣà
+  - description: Principio del buon carattere nella tradizione Yorùbá di Ọ̀yọ́
+    name: Ìwà Pẹ̀lẹ́
+  - description: Tradizione religiosa Yorùbá originaria, non sincretica
+    name: Ìṣẹ̀ṣe
+  - id: https://it.wikipedia.org/wiki/Ifà
+    name: Ifá
+  - id: https://en.wikipedia.org/wiki/Oyo_Empire
+    name: Ọ̀yọ́
 ---
 
 \## Chi è Obàtálá
@@ -162,4 +162,3 @@ Obàtálá chiede carattere: un panno bianco da tenere pulito, la pazienza di pe
 
 
 \*La tradizione Yorùbá non appartiene a nessuno. Questi scritti sono una umile elaborazione\*
-
